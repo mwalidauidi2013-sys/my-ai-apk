@@ -1,30 +1,352 @@
-name: Build Android APK
-on: [push]
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CyberAI Pro</title>
+<style>
+  :root {
+    --bg-main: #0d1117;
+    --bg-header: #161b22;
+    --bg-user: #005f73;
+    --bg-ai: #1c2128;
+    --accent: #00e5ff;
+    --text-main: #e6edf3;
+    --text-muted: #8b949e;
+    --border: #30363d;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  header {
+    background-color: var(--bg-header);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    font-size: 17px;
+    color: var(--accent);
+  }
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    background-color: #2ea043;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #2ea043;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  select {
+    background-color: #21262d;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+  }
+  .clear-btn {
+    background-color: #21262d;
+    color: #f85149;
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .msg-wrapper {
+    display: flex;
+    flex-direction: column;
+    max-width: 88%;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .user-wrap {
+    align-self: flex-start;
+  }
+  .ai-wrap {
+    align-self: flex-end;
+  }
+  .msg-bubble {
+    padding: 12px 15px;
+    border-radius: 16px;
+    line-height: 1.6;
+    font-size: 15px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  .user-bubble {
+    background-color: var(--bg-user);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+  .ai-bubble {
+    background-color: var(--bg-ai);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .msg-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px;
+    padding: 0 4px;
+  }
+  .copy-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .copy-btn:active {
+    color: var(--accent);
+  }
+  .typing {
+    color: var(--accent);
+    font-size: 13px;
+    padding: 4px 16px;
+    display: none;
+    font-style: italic;
+  }
+  footer {
+    background-color: var(--bg-header);
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  #user-input {
+    flex: 1;
+    background-color: #0d1117;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 12px 16px;
+    font-size: 15px;
+    outline: none;
+  }
+  #user-input:focus {
+    border-color: var(--accent);
+  }
+  #send-btn {
+    background-color: var(--accent);
+    color: #000000;
+    border: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-weight: bold;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  #send-btn:disabled {
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-      - name: Build APK
-        run: |
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "My Custom AI" "com.myai.app" --web-dir www
-          npx cap add android
-          npx cap sync android
-          rm -rf android/app/src/main/assets/public/*
-          cp -r www/* android/app/src/main/assets/public/
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: My-Custom-AI-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+<header>
+  <div class="brand">
+    <span class="status-dot"></span>
+    <span>CyberAI Pro</span>
+  </div>
+  <div class="controls">
+    <select id="persona-select" onchange="changePersona()">
+      <option value="general">🤖 مساعد عام</option>
+      <option value="coder">💻 مبرمج محترف</option>
+      <option value="darija">🇲🇦 بالدارجة</option>
+      <option value="translator">🌐 مترجم</option>
+    </select>
+    <button class="clear-btn" onclick="clearChat()">مسح</button>
+  </div>
+</header>
+
+<div id="chat-container"></div>
+<div id="typing-indicator" class="typing">جاري التفكير والكتابة...</div>
+
+<footer>
+  <input type="text" id="user-input" placeholder="اسأل أي شيء..." autocomplete="off" onkeypress="handleKey(event)">
+  <button id="send-btn" onclick="sendMessage()">➤</button>
+</footer>
+
+<script>
+  const API_KEY = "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";
+  const API_URL = "https://" + "api" + "." + "groq" + "." + "com" + "/openai/v1/chat/completions";
+  const MODEL_NAME = "llama-3.1-8b-instant";
+
+  const personas = {
+    general: "أنت مساعد ذكي، مفيد، ودقيق. تجيب بوضوح واختصار.",
+    coder: "أنت مهندس برمجيات وخبير تطوير تطبيقات أندرويد وبايثون. تعطي أكواداً نظيفة ومباشرة مع شرح مختصر.",
+    darija: "أنت مساعد ذكي مغربي، تتحدث بالدارجة المغربية بطريقة محترمة، مفهومة، ومفيدة.",
+    translator: "أنت مترجم محترف. ترجم أي نص يرسله المستخدم بين العربية والإنجليزية والفرنسية بدقة عالية."
+  };
+
+  let chatHistory = JSON.parse(localStorage.getItem("cyber_ai_history")) || [
+    { role: "system", content: personas.general }
+  ];
+
+  const chatContainer = document.getElementById("chat-container");
+  const userInput = document.getElementById("user-input");
+  const sendBtn = document.getElementById("send-btn");
+  const typingIndicator = document.getElementById("typing-indicator");
+
+  function renderSavedMessages() {
+    chatContainer.innerHTML = "";
+    const visibleMsgs = chatHistory.filter(m => m.role !== "system");
+    if (visibleMsgs.length === 0) {
+      appendMessageToUI("مرحباً بك في تطبيقك الذكي! كيف يمكنني مساعدتك اليوم؟", "ai", false);
+    } else {
+      visibleMsgs.forEach(m => {
+        appendMessageToUI(m.content, m.role === "user" ? "user" : "ai", false);
+      });
+    }
+  }
+
+  function changePersona() {
+    const selected = document.getElementById("persona-select").value;
+    chatHistory[0] = { role: "system", content: personas[selected] };
+    saveHistory();
+    appendMessageToUI("تم تغيير وضع المساعد بنجاح.", "ai", false);
+  }
+
+  function clearChat() {
+    const selected = document.getElementById("persona-select").value;
+    chatHistory = [{ role: "system", content: personas[selected] }];
+    localStorage.removeItem("cyber_ai_history");
+    renderSavedMessages();
+  }
+
+  function saveHistory() {
+    if (chatHistory.length > 25) {
+      chatHistory = [chatHistory[0], ...chatHistory.slice(-24)];
+    }
+    localStorage.setItem("cyber_ai_history", JSON.stringify(chatHistory));
+  }
+
+  function appendMessageToUI(text, sender, shouldSave = true) {
+    const wrapper = document.createElement("div");
+    wrapper.className = `msg-wrapper ${sender}-wrap`;
+
+    const bubble = document.createElement("div");
+    bubble.className = `msg-bubble ${sender}-bubble`;
+    bubble.innerText = text;
+    wrapper.appendChild(bubble);
+
+    if (sender === "ai") {
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "copy-btn";
+      copyBtn.innerText = "📋 نسخ الرد";
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(text);
+        copyBtn.innerText = "✅ تم النسخ";
+        setTimeout(() => copyBtn.innerText = "📋 نسخ الرد", 1500);
+      };
+      actions.appendChild(copyBtn);
+      wrapper.appendChild(actions);
+    }
+
+    chatContainer.appendChild(wrapper);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+
+    if (shouldSave) {
+      chatHistory.push({ role: sender === "user" ? "user" : "assistant", content: text });
+      saveHistory();
+    }
+  }
+
+  function handleKey(e) {
+    if (e.key === "Enter") sendMessage();
+  }
+
+  async function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    appendMessageToUI(text, "user", true);
+    userInput.value = "";
+    userInput.disabled = true;
+    sendBtn.disabled = true;
+    typingIndicator.style.display = "block";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: MODEL_NAME,
+          messages: chatHistory,
+          temperature: 0.7
+        })
+      });
+
+      const data = await response.json();
+      if (data.choices && data.choices.length > 0) {
+        const reply = data.choices[0].message.content;
+        appendMessageToUI(reply, "ai", true);
+      } else {
+        const errMsg = data.error ? data.error.message : JSON.stringify(data);
+        appendMessageToUI("تنبيه من السيرفر: " + errMsg, "ai", false);
+      }
+    } catch (error) {
+      appendMessageToUI("تعذر الاتصال بالإنترنت. تأكد من الشبكة وحاول مجدداً.", "ai", false);
+    } finally {
+      userInput.disabled = false;
+      sendBtn.disabled = false;
+      typingIndicator.style.display = "none";
+      userInput.focus();
+    }
+  }
+
+  renderSavedMessages();
+</script>
+</body>
+</html>
