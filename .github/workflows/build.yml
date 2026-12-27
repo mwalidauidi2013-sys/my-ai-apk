@@ -19,9 +19,9 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "My Custom AI" "com.myai.app" --web-dir www
           npx cap add android
-          mkdir -p android/app/src/main/assets/public
-          cp -r www/* android/app/src/main/assets/public/
           npx cap sync android
+          rm -rf android/app/src/main/assets/public/*
+          cp -r www/* android/app/src/main/assets/public/
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
